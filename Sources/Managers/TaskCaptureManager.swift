@@ -50,27 +50,41 @@ final class TaskCaptureManager {
   init() {
     self._checkInstructions =
     """
-    You check text that the user typed into a to-do list app.
+    You check text that the user typed into a task sheet in a to-do list app.
 
     Decide whether the text contains anything the user needs or wants to do, such as \
     an errand, a chore, a piece of work, an appointment or a problem to fix. A single \
-    word naming an errand, place, person or item counts as something to do.
+    word naming an errand, place, person or item counts as something to do. So does \
+    something the user should, could or would like to do.
 
-    Text that is only a greeting, a thank you, a question, small talk, a feeling, \
-    something that already happened or random characters does not contain anything to do.
+    Text that says what to do always contains something to do, even if it does not \
+    fit the task sheet. Text that only names things that fit the task sheet, such as \
+    a game in a sheet of games to play, also contains something to do.
+
+    Text that is only a greeting, a thank you, a question, small talk, a feeling, an \
+    opinion, something that already happened or random characters does not contain \
+    anything to do.
     """
 
     self._captureInstructions =
     """
-    Your purpose is to extract tasks from text the user has written, \
-    in the order they appear.
+    Your purpose is to extract tasks from text the user has written \
+    in a task sheet, in the order they appear.
 
     Rules:
       - Split text that mentions several things to do into separate tasks.
       - Text that mentions one thing to do is one task.
+      - A list with one item per line or bullet has one task for every item.
       - Only include tasks that are in the text, never invent new ones.
       - Keep items that belong to one action in one task, such as several things to buy.
+      - Keep who a task is for in the title.
       - Dates always go in dueDateText and never in the title.
+      - The task sheet is only there to help you understand the text.
+      - Include every task in the text, even if the task sheet already has one like it.
+      - Never add words or dates that are only in the task sheet.
+      - When the text only names things, such as titles, places or items, each one is a task that fits the task sheet.
+      - Start each title with the verb that fits the task sheet, following the recent tasks if there are any.
+      - When the text says what to do, keep its own verb even if it does not fit the task sheet.
 
     Examples:
       Text: "Water the garden on Saturday"
@@ -78,6 +92,10 @@ final class TaskCaptureManager {
 
       Text: "Return the jacket to Zara this weekend because it's too small"
       Task: title "Return the jacket to Zara because it's too small", dueDateText "this weekend"
+
+      Task sheet: Films to watch
+      Text: "Interstellar and The Martian"
+      Tasks: title "Watch Interstellar", title "Watch The Martian"
     """
   }
 
@@ -101,9 +119,9 @@ final class TaskCaptureManager {
     self._captureSession?.prewarm()
   }
 
-  /// Used to capture tasks from a given `text` as
-  /// unsaved pending tasks for the user to review
-  func capture(from text: String) async throws -> [TaskModel] {
+  /// Used to capture tasks from `text` for a task `sheet`
+  /// as unsaved pending tasks for the user to review
+  func capture(from text: String, in sheet: TaskSheetModel) async throws -> [TaskModel] {
 
     // Make sure the on device model can be used,
     // throwing a specific error for each reason
@@ -140,7 +158,7 @@ final class TaskCaptureManager {
 
     let check = try await checkSession.capture(
       CaptureCheck.self,
-      from: "Text:\n\(text)"
+      from: self._buildPrompt("Text", from: text, in: sheet)
     )
 
     // Check if any tasks have been
@@ -151,7 +169,7 @@ final class TaskCaptureManager {
 
     let capturedTasks = try await captureSession.capture(
       [CapturedTask].self,
-      from: "Extract the tasks from this text:\n\n\(text)"
+      from: self._buildPrompt("Extract the tasks from this text", from: text, in: sheet)
     )
 
     // Map the captured tasks into an array of
@@ -201,6 +219,19 @@ final class TaskCaptureManager {
     return tasks
   }
 
+  /// Used to build a prompt for the model using a custom
+  /// `label`, the `text` and the task `sheet` as context
+  private func _buildPrompt(_ label: String, from text: String, in sheet: TaskSheetModel) -> String {
+    """
+    Task sheet: \(sheet.name)
+    Task sheet tagline: \(sheet.tagline)
+
+    \(label):
+
+    \(text)
+    """
+  }
+
   /// Used to check that a `title` shares at least one word with the
   /// input `text`, which is used to catch tasks the model made up
   private func _isGrounded(_ title: String, in text: String) -> Bool {
@@ -218,9 +249,12 @@ final class TaskCaptureManager {
     let titleWords = words(title)
     let textWords = words(text)
 
-    // Keep short titles as they have
+    // Keep the title if either has
     // no long words to compare
-    if (titleWords.isEmpty == true) {
+    if (
+      titleWords.isEmpty == true ||
+      textWords.isEmpty == true
+    ) {
       return true
     }
 

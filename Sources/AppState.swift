@@ -175,6 +175,10 @@ final class AppState {
   /// Used to capture tasks from the task input and present
   /// them for the user to review, or set an error if it fails
   func captureTasks(shouldReview: Bool) async -> Void {
+    guard let sheet = self.selectedTaskSheet else {
+      return
+    }
+
     self.isCapturing = true
 
     // Reset the capturing state and start a new session once the
@@ -185,7 +189,10 @@ final class AppState {
     }
 
     do {
-      self.capturedTasks = try await self._captureManager.capture(from: self.taskInput)
+      self.capturedTasks = try await self._captureManager.capture(
+        from: self.taskInput,
+        in: sheet
+      )
 
       // Check if the user should review
       // the tasks first or not
