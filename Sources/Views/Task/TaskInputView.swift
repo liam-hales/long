@@ -73,7 +73,7 @@ struct TaskInputView: View {
           TextField(
             "New tasks",
             text: $appState.taskInput,
-            prompt: Text("What do you need to get done?")
+            prompt: Text("Type anything to add tasks")
               .foregroundStyle(Color.contentSecondary),
             axis: .vertical
           )
@@ -116,7 +116,7 @@ struct TaskInputView: View {
             }
 
             if (self._appState.isCapturing == false) {
-              LucideIcon(.arrowUp, size: 22)
+              LucideIcon(.cornerDownLeft, size: 22)
                 .frame(width: 14, height: 22)
                 .foregroundStyle(
                   (self._isDisabled == true)
