@@ -17,13 +17,24 @@ struct TaskSheetFormView: View {
 
   private static let _icons: [LucideIconName] = [
     .notebook, .briefcaseBusiness, .house, .shoppingCart, .wallet, .piggyBank,
+    .receipt, .creditCard, .landmark, .calculator, .fileText, .calendar,
+    .presentation, .chartLine, .folder, .clipboardList, .handshake, .rocket,
     .heart, .star, .flag, .target, .trophy, .lightbulb,
     .computer, .monitor, .laptop, .tabletSmartphone, .smartphone, .phone,
     .appWindowMac, .squareTerminal, .codeXml, .bug, .gitBranch, .database,
     .bookOpen, .graduationCap, .wrench, .hammer, .paintbrush, .camera,
+    .gamepad2, .joystick, .dices, .puzzle, .swords, .castle,
+    .headphones, .guitar, .piano, .micVocal, .clapperboard, .tv,
+    .palette, .penTool, .scissors, .shirt, .sprout, .flower2,
     .dumbbell, .bike, .utensils, .coffee, .pill, .stethoscope,
+    .chefHat, .cookingPot, .pizza, .salad, .apple, .wine,
+    .brain, .heartPulse, .footprints, .wavesLadder, .volleyball, .medal,
     .plane, .car, .tent, .mountain, .globe, .mapPin,
+    .luggage, .trainFront, .ship, .treePalm, .compass, .map,
     .users, .baby, .dog, .cat, .leaf, .gift,
+    .pawPrint, .bird, .rabbit, .fish, .trees, .sun,
+    .sofa, .bed, .key, .packageIcon, .partyPopper, .cake,
+    .washingMachine, .broom, .bath, .trash, .paintRoller, .drill,
   ]
 
   private let _mode: Mode
