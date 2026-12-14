@@ -35,6 +35,7 @@ struct TaskSheetFormView: View {
     .pawPrint, .bird, .rabbit, .fish, .trees, .sun,
     .sofa, .bed, .key, .packageIcon, .partyPopper, .cake,
     .washingMachine, .broom, .bath, .trash, .paintRoller, .drill,
+    .sprayCan, .mop, .bubbles, .mirrorRound, .perfumeBottle, .brush,
   ]
 
   private let _mode: Mode
