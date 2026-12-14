@@ -172,6 +172,7 @@ struct TaskSheetFormView: View {
               .foregroundStyle(Color.contentSecondary)
           )
           .font(.serif(20, .semibold))
+          .textInputAutocapitalization(.never)
           .submitLabel(.done)
 
           // Display the current name character
