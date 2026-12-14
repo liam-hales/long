@@ -40,14 +40,17 @@ final class TaskCaptureManager {
     let dueDateText: String?
   }
 
+  private let _model: SystemLanguageModel
   private var _checkSession: LanguageModelSession?
   private var _captureSession: LanguageModelSession?
   private let _checkInstructions: String
   private let _captureInstructions: String
 
   /// Initialises the `TaskCaptureManager` with
-  /// the model instructions
+  /// the model and its instructions
   init() {
+    self._model = SystemLanguageModel(useCase: .contentTagging)
+
     self._checkInstructions =
     """
     You check text that the user typed into a task sheet in a to-do list app.
@@ -102,7 +105,6 @@ final class TaskCaptureManager {
   /// Used to initialise and prewarm
   /// the model sessions before use
   func startSession() {
-    let model = SystemLanguageModel(useCase: .contentTagging)
 
     // Only start the model sessions if
     // they do not already exist
@@ -110,8 +112,8 @@ final class TaskCaptureManager {
       return
     }
 
-    self._checkSession = .init(model: model, instructions: self._checkInstructions)
-    self._captureSession = .init(model: model, instructions: self._captureInstructions)
+    self._checkSession = .init(model: self._model, instructions: self._checkInstructions)
+    self._captureSession = .init(model: self._model, instructions: self._captureInstructions)
 
     // Prewarm both models so they are
     // ready to use when needed
@@ -125,7 +127,7 @@ final class TaskCaptureManager {
 
     // Make sure the on device model can be used,
     // throwing a specific error for each reason
-    switch SystemLanguageModel.default.availability {
+    switch self._model.availability {
       case .available:
         break
 
