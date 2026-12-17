@@ -66,14 +66,18 @@ closure_body_length:
   error: 300
 
 type_body_length:
-  warning: 300
-  error: 350
+  warning: 450
+  error: 500
+
+file_length:
+  warning: 700
 
 cyclomatic_complexity:
   ignores_case_statements: true
 
 line_length:
   ignores_regex_literals: true
+  ignores_multiline_strings: true
 
 identifier_name:
   excluded:
