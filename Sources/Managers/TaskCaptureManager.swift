@@ -53,55 +53,55 @@ final class TaskCaptureManager {
     self._model = SystemLanguageModel(useCase: .contentTagging)
 
     self._checkInstructions =
-    """
-    You check text that the user typed into a task sheet in a to-do list app.
+      """
+      You check text that the user typed into a task sheet in a to-do list app.
 
-    Decide whether the text contains anything the user needs or wants to do, such as \
-    an errand, a chore, a piece of work, an appointment or a problem to fix. A single \
-    word naming an errand, place, person or item counts as something to do. So does \
-    something the user should, could or would like to do.
+      Decide whether the text contains anything the user needs or wants to do, such as \
+      an errand, a chore, a piece of work, an appointment or a problem to fix. A single \
+      word naming an errand, place, person or item counts as something to do. So does \
+      something the user should, could or would like to do.
 
-    Text that says what to do always contains something to do, even if it does not \
-    fit the task sheet. Text that only names things that fit the task sheet, such as \
-    a game in a sheet of games to play, also contains something to do.
+      Text that says what to do always contains something to do, even if it does not \
+      fit the task sheet. Text that only names things that fit the task sheet, such as \
+      a game in a sheet of games to play, also contains something to do.
 
-    Text that is only a greeting, a thank you, a question, small talk, a feeling, an \
-    opinion, something that already happened or random characters does not contain \
-    anything to do.
-    """
+      Text that is only a greeting, a thank you, a question, small talk, a feeling, an \
+      opinion, something that already happened or random characters does not contain \
+      anything to do.
+      """
 
     self._captureInstructions =
-    """
-    Your purpose is to extract tasks from text the user has written \
-    in a task sheet, in the order they appear.
+      """
+      Your purpose is to extract tasks from text the user has written \
+      in a task sheet, in the order they appear.
 
-    Rules:
-      - Split text that mentions several things to do into separate tasks.
-      - Text that mentions one thing to do is one task.
-      - A list with one item per line or bullet has one task for every item.
-      - Only include tasks that are in the text, never invent new ones.
-      - Keep items that belong to one action in one task, such as several things to buy.
-      - Keep who a task is for in the title.
-      - Keep the details that explain a task in its title, such as what it is about, why it is needed or what it is for, but never its date.
-      - Dates always go in dueDateText and never in the title.
-      - The task sheet is only there to help you understand the text.
-      - Include every task in the text, even if the task sheet already has one like it.
-      - Never add words or dates that are only in the task sheet.
-      - When the text only names things, such as titles, places or items, each one is a task that fits the task sheet.
-      - Start each title with the verb that fits the task sheet, following the recent tasks if there are any.
-      - When the text says what to do, keep its own verb even if it does not fit the task sheet.
+      Rules:
+        - Split text that mentions several things to do into separate tasks.
+        - Text that mentions one thing to do is one task.
+        - A list with one item per line or bullet has one task for every item.
+        - Only include tasks that are in the text, never invent new ones.
+        - Keep items that belong to one action in one task, such as several things to buy.
+        - Keep who a task is for in the title.
+        - Keep the details that explain a task in its title, such as what it is about, why it is needed or what it is for, but never its date.
+        - Dates always go in dueDateText and never in the title.
+        - The task sheet is only there to help you understand the text.
+        - Include every task in the text, even if the task sheet already has one like it.
+        - Never add words or dates that are only in the task sheet.
+        - When the text only names things, such as titles, places or items, each one is a task that fits the task sheet.
+        - Start each title with the verb that fits the task sheet, following the recent tasks if there are any.
+        - When the text says what to do, keep its own verb even if it does not fit the task sheet.
 
-    Examples:
-      Text: "Water the garden on Saturday"
-      Task: title "Water the garden", dueDateText "on Saturday"
+      Examples:
+        Text: "Water the garden on Saturday"
+        Task: title "Water the garden", dueDateText "on Saturday"
 
-      Text: "Return the jacket to Zara this weekend because it's too small"
-      Task: title "Return the jacket to Zara because it's too small", dueDateText "this weekend"
+        Text: "Return the jacket to Zara this weekend because it's too small"
+        Task: title "Return the jacket to Zara because it's too small", dueDateText "this weekend"
 
-      Task sheet: Films to watch
-      Text: "Interstellar and The Martian"
-      Tasks: title "Watch Interstellar", title "Watch The Martian"
-    """
+        Task sheet: Films to watch
+        Text: "Interstellar and The Martian"
+        Tasks: title "Watch Interstellar", title "Watch The Martian"
+      """
   }
 
   /// Used to initialise and prewarm
