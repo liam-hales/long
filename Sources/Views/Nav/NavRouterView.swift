@@ -34,6 +34,10 @@ struct NavRouterView: View {
       if let sheet = self._appState.selectedTaskSheet {
         TaskSheetView(sheet: sheet)
       }
+
+      if (self._appState.navSelection == .bin) {
+        BinView()
+      }
     }
     .navigationBarBackButtonHidden(self._sizeClass == .compact)
     .toolbarTitleDisplayMode(.large)

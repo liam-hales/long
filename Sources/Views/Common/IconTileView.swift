@@ -1,15 +1,49 @@
 import LucideSwift
 import SwiftUI
 
-/// Used to render an icon tile
-/// in the accent colour
+/// Used to render an icon
+/// on a rounded tile
 struct IconTileView: View {
+
+  /// Describes the colour appearances
+  /// the tile can be styled with
+  enum Appearance {
+    case accent
+    case muted
+  }
+
+  private let _appearance: Appearance
   private let _icon: LucideIconName
   private let _size: CGFloat
 
-  /// Initialises the view with the `icon`
-  /// to render at the given `size`
-  init(icon: LucideIconName, size: CGFloat) {
+  private var _contentColour: Color {
+
+    // Return the content colour
+    // for the set appearances
+    switch self._appearance {
+      case .accent: Color.accent
+      case .muted: Color.contentSecondary
+    }
+  }
+
+  private var _surfaceColour: Color {
+
+    // Return the surface colour
+    // for the set appearances
+    switch self._appearance {
+      case .accent: Color.surfaceAccent
+      case .muted: Color.surfaceMid
+    }
+  }
+
+  /// Initialises the view with the `icon` to render at the
+  /// given `size`, styled using the given `appearance`
+  init(
+    appearance: Appearance,
+    icon: LucideIconName,
+    size: CGFloat
+  ) {
+    self._appearance = appearance
     self._icon = icon
     self._size = size
   }
@@ -18,12 +52,12 @@ struct IconTileView: View {
     LucideIcon(
       self._icon,
       size: self._size,
-      color: .accent
+      color: self._contentColour
     )
     .padding(8)
     .background(
       RoundedRectangle(cornerRadius: 10)
-        .fill(Color.surfaceAccent)
+        .fill(self._surfaceColour)
     )
   }
 }

@@ -38,7 +38,7 @@ struct App: SwiftUI.App {
 
     // Cleanup any stored model data which
     // should be removed on app launch
-    self._container.mainContext.cleanup()
+    self._container.mainContext.cleanup(binRetention: appSettings.binRetention)
 
     let appState = AppState(
       context: self._container.mainContext,

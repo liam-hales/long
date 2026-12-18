@@ -239,7 +239,7 @@ struct TaskRowView: View {
       Button(
         role: .destructive,
         action: {
-          self._task.sheet?.removeTasks([self._task])
+          self._task.bin()
         },
         label: {
           Label(

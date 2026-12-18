@@ -10,6 +10,9 @@ struct TaskSheetRowView: View {
   @Environment(AppState.self)
   private var _appState: AppState
 
+  @Environment(AppSettings.self)
+  private var _appSettings: AppSettings
+
   @State
   private var _showDeleteConfirmation: Bool = false
 
@@ -25,7 +28,11 @@ struct TaskSheetRowView: View {
       alignment: .center,
       spacing: 14
     ) {
-      IconTileView(icon: self._sheet.icon, size: 20)
+      IconTileView(
+        appearance: .accent,
+        icon: self._sheet.icon,
+        size: 20
+      )
 
       VStack(
         alignment: .leading,
@@ -119,7 +126,7 @@ struct TaskSheetRowView: View {
       .tint(.red)
     }
     .confirmationDialog(
-      "Delete \"\(self._sheet.name)\"?",
+      "Are you sure?",
       isPresented: self.$_showDeleteConfirmation,
       titleVisibility: .visible,
       actions: {
@@ -127,11 +134,13 @@ struct TaskSheetRowView: View {
           "Delete",
           role: .destructive,
         ) {
-          self._appState.deleteTaskSheet(self._sheet)
+          self._appState.binTaskSheet(self._sheet)
         }
       },
       message: {
-        Text("This task sheet and all of its tasks will be permanently deleted.")
+        let days = self._appSettings.binRetention.days
+
+        Text("This task sheet and all of its tasks will be moved to the bin for \(days) days.")
       }
     )
   }

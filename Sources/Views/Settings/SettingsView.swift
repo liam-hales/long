@@ -150,6 +150,40 @@ struct SettingsView: View {
         }
 
         SectionView(
+          title: "Bin",
+          icon: .trash
+        ) {
+          SettingsRowView(
+            title: "Keep For",
+            subtitle: "How long items stay in the bin"
+          ) {
+            Menu(
+              content: {
+                Picker("Keep For", selection: $appSettings.binRetention) {
+                  ForEach(BinRetention.allCases) { retention in
+                    Text(retention.title)
+                  }
+                }
+                .pickerStyle(.inline)
+              },
+              label: {
+                HStack(
+                  alignment: .center,
+                  spacing: 4
+                ) {
+                  Text(self._appSettings.binRetention.title)
+                    .font(.serif(14, .semibold))
+
+                  LucideIcon(.chevronsUpDown, size: 16)
+                    .foregroundStyle(Color.contentSecondary)
+                }
+              }
+            )
+            .tint(.contentPrimary)
+          }
+        }
+
+        SectionView(
           title: "Notifications",
           icon: .bell
         ) {

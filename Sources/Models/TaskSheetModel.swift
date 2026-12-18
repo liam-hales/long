@@ -13,6 +13,7 @@ final class TaskSheetModel: Identifiable, BaseModel {
   private(set) var name: String = ""
   private(set) var tagline: String = ""
   private(set) var iconName: String = LucideIconName.notebook.rawValue
+  private(set) var binnedDate: Date?
 
   @Relationship(
     deleteRule: .cascade,
@@ -46,6 +47,12 @@ final class TaskSheetModel: Identifiable, BaseModel {
     LucideIconName(rawValue: self.iconName) ?? .notebook
   }
 
+  /// The tasks assigned to the sheet
+  /// that haven't been moved to the bin
+  var unbinnedTasks: [TaskModel] {
+    self.tasks.filter { $0.binnedDate == nil }
+  }
+
   /// The most recent date calculated based on its own
   /// `updateDate` or any of its tasks `updateDate`
   var activityDate: Date {
@@ -57,13 +64,13 @@ final class TaskSheetModel: Identifiable, BaseModel {
   /// The number of active tasks assigned to
   /// the sheet that are yet to be completed
   var activeCount: Int {
-    self.tasks.count { $0.isCompleted == false }
+    self.unbinnedTasks.count { $0.isCompleted == false }
   }
 
   /// The number of overdue tasks
   /// that are assigned to the sheet
   var overdueCount: Int {
-    self.tasks.count { task in
+    self.unbinnedTasks.count { task in
       (
         task.isCompleted == false &&
         task.schedule == .overdue
@@ -74,7 +81,7 @@ final class TaskSheetModel: Identifiable, BaseModel {
   /// The number of tasks due today
   /// that are assigned to the sheet
   var todayCount: Int {
-    self.tasks.count { task in
+    self.unbinnedTasks.count { task in
       (
         task.isCompleted == false &&
         task.schedule == .today
@@ -122,8 +129,10 @@ final class TaskSheetModel: Identifiable, BaseModel {
       self.modelContext?.insert(task)
     }
 
+    // Move the tasks to the bin if the
+    // user chooses to undo adding them
     self._recordChange {
-      self.removeTasks(tasks)
+      tasks.forEach { $0.bin() }
     }
 
     // Immediately save so
@@ -131,30 +140,50 @@ final class TaskSheetModel: Identifiable, BaseModel {
     try? self.modelContext?.save()
   }
 
-  /// Used to unassign the given `tasks` so they are removed
-  /// from the sheet, they're deleted on the next app launch
-  @MainActor
-  func removeTasks(_ tasks: [TaskModel]) -> Void {
-
-    // Unassign the tasks rather than deleting them so the same
-    // tasks are added back if the user chooses to undo
-    tasks.forEach { $0.unassign() }
-
-    self._recordChange {
-      self.addTasks(tasks)
-    }
-
-    // Immediately save so the
-    // task removal persists
-    try? self.modelContext?.save()
-  }
-
   /// Used to complete all of the tasks
   /// in the sheet that are still active
   @MainActor
   func completeAllTasks() -> Void {
-    self.tasks
+    self.unbinnedTasks
       .filter { $0.isCompleted == false }
       .forEach { $0.update(completedDate: .now) }
+  }
+
+  /// Used to move the task sheet
+  /// and its tasks to the bin
+  func bin() -> Void {
+    self.binnedDate = .now
+
+    // Immediately save so the
+    // sheet removal persists
+    try? self.modelContext?.save()
+  }
+
+  /// Used to restore the task sheet
+  /// and its tasks from the bin
+  func restore() -> Void {
+    self.updateDate = .now
+    self.binnedDate = nil
+
+    try? self.modelContext?.save()
+  }
+
+  /// Used to permanently delete the task
+  /// sheet and clear its undo history
+  @MainActor
+  func delete() -> Void {
+    self.clearUndoHistory()
+
+    // Delete and immediately save so the delete
+    // persists, the tasks will cascade delete
+    self.modelContext?.delete(self)
+    try? self.modelContext?.save()
+  }
+
+  /// Used to clear the entire
+  /// task sheet undo history
+  @MainActor
+  func clearUndoHistory() -> Void {
+    Self._undoManagers[self.id]?.removeAllActions()
   }
 }

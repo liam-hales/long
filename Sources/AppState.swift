@@ -12,6 +12,7 @@ final class AppState {
   /// currently selected for navigation
   enum NavSelection: Hashable {
     case taskSheet(_ id: TaskSheetModel.ID)
+    case bin
   }
 
   /// Describes which modal the user
@@ -150,20 +151,16 @@ final class AppState {
     self.navSelection = .taskSheet(newSheet.id)
   }
 
-  /// Used to delete a given task `sheet`
-  /// and clear any state referencing it
-  func deleteTaskSheet(_ sheet: TaskSheetModel) -> Void {
+  /// Used to move a given task `sheet` to the
+  /// bin and clear any state referencing it
+  func binTaskSheet(_ sheet: TaskSheetModel) -> Void {
+    sheet.bin()
 
     // Clear the navigation selection if the user
-    // is viewing the task sheet being deleted
+    // is viewing the task sheet being binned
     if (self.navSelection == .taskSheet(sheet.id)) {
       self.navSelection = nil
     }
-
-    // Delete and immediately save so the removal
-    // persists, tasks will cascade delete
-    self._context.delete(sheet)
-    try? self._context.save()
   }
 
   /// Used to start the

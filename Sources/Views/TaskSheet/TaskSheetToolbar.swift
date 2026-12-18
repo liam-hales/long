@@ -9,6 +9,9 @@ struct TaskSheetToolbar: ToolbarContent {
   @Environment(AppState.self)
   private var _appState: AppState
 
+  @Environment(AppSettings.self)
+  private var _appSettings: AppSettings
+
   @State
   private var _showCompleteConfirmation: Bool = false
 
@@ -19,11 +22,6 @@ struct TaskSheetToolbar: ToolbarContent {
   /// the task `sheet` being viewed
   init(sheet: TaskSheetModel) {
     self._sheet = sheet
-  }
-
-  /// Used to delete the task sheet
-  private func _delete() -> Void {
-    self._appState.deleteTaskSheet(self._sheet)
   }
 
   var body: some ToolbarContent {
@@ -246,18 +244,21 @@ struct TaskSheetToolbar: ToolbarContent {
       )
       .tint(.red)
       .confirmationDialog(
-        "Delete \"\(self._sheet.name)\"?",
+        "Are you sure?",
         isPresented: self.$_showDeleteConfirmation,
         titleVisibility: .visible,
         actions: {
           Button(
             "Delete",
-            role: .destructive,
-            action: self._delete
-          )
+            role: .destructive
+          ) {
+            self._appState.binTaskSheet(self._sheet)
+          }
         },
         message: {
-          Text("This task sheet and all of its tasks will be permanently deleted.")
+          let days = self._appSettings.binRetention.days
+
+          Text("This task sheet and all of its tasks will be moved to the bin for \(days) days.")
         }
       )
     }

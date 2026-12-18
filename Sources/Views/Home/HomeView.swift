@@ -20,11 +20,20 @@ struct HomeView: View {
   @Environment(\.scenePhase)
   private var _scenePhase: ScenePhase
 
-  @Query
+  @Query(
+    filter: #Predicate<TaskSheetModel> { sheet in
+      sheet.binnedDate == nil
+    }
+  )
   private var _taskSheets: [TaskSheetModel]
 
   @Query(
-    filter: #Predicate<TaskModel> { $0.sheet != nil },
+    filter: #Predicate<TaskModel> { task in
+      (
+        task.sheet?.binnedDate == nil &&
+        task.binnedDate == nil
+      )
+    },
     sort: \TaskModel.dueDate,
     order: .forward
   )
@@ -109,6 +118,16 @@ struct HomeView: View {
                 )
                 .tag(value)
               }
+
+              DividerView(title: "Deleted")
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .listRowSeparator(.hidden)
+                .listRowInsets(.vertical, 0)
+                .listRowBackground(Color.clear)
+
+              HomeBinRowView(isSelected: self._appState.navSelection == .bin)
+                .tag(AppState.NavSelection.bin)
             }
           }
           .padding(self._verticalBarEdge, 8)

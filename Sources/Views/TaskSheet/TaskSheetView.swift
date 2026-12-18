@@ -39,10 +39,15 @@ struct TaskSheetView: View {
     // So we must extract the sheet ID first before using it
     let sheetId = self._sheet.id
 
-    // Query for all tasks for the sheet
-    // ordered by ones that are due first
+    // Query for all tasks for the sheet that aren't
+    // in the bin ordered by ones that are due first
     self.__tasks = Query(
-      filter: #Predicate<TaskModel> { $0.sheet?.id == sheetId },
+      filter: #Predicate<TaskModel> { task in
+        (
+          task.sheet?.id == sheetId &&
+          task.binnedDate == nil
+        )
+      },
       sort: \TaskModel.dueDate,
       order: .forward
     )
@@ -96,7 +101,11 @@ struct TaskSheetView: View {
                 alignment: .center,
                 spacing: 10
               ) {
-                IconTileView(icon: self._sheet.icon, size: 24)
+                IconTileView(
+                  appearance: .accent,
+                  icon: self._sheet.icon,
+                  size: 24
+                )
 
                 Text(self._sheet.name)
                   .font(.serif(28, .semibold))
@@ -215,7 +224,11 @@ struct TaskSheetView: View {
             alignment: .center,
             spacing: 10
           ) {
-            IconTileView(icon: self._sheet.icon, size: 24)
+            IconTileView(
+              appearance: .accent,
+              icon: self._sheet.icon,
+              size: 24
+            )
 
             Text(self._sheet.name)
               .font(.serif(28, .semibold))

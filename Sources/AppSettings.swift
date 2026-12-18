@@ -10,6 +10,7 @@ final class AppSettings {
   private static let _dateFormatKey = "dateFormat"
   private static let _isReviewEnabledKey = "isReviewEnabled"
   private static let _taskSheetSortKey = "taskSheetSort"
+  private static let _binRetentionKey = "binRetention"
   private static let _isOverdueNotificationEnabledKey = "isOverdueNotificationEnabled"
   private static let _isDueTodayNotificationEnabledKey = "isDueTodayNotificationEnabled"
   private static let _notificationTimeKey = "notificationTime"
@@ -53,6 +54,14 @@ final class AppSettings {
   var taskSheetSort: TaskSheetSort {
     didSet {
       self._storage.set(self.taskSheetSort.rawValue, forKey: Self._taskSheetSortKey)
+    }
+  }
+
+  /// How long deleted task sheets and
+  /// tasks are kept in the bin for
+  var binRetention: BinRetention {
+    didSet {
+      self._storage.set(self.binRetention.rawValue, forKey: Self._binRetentionKey)
     }
   }
 
@@ -111,6 +120,10 @@ final class AppSettings {
     self.taskSheetSort = TaskSheetSort(
       rawValue: storage.string(forKey: Self._taskSheetSortKey) ?? ""
     ) ?? .lastActive
+
+    self.binRetention = BinRetention(
+      rawValue: storage.string(forKey: Self._binRetentionKey) ?? ""
+    ) ?? .thirtyDays
 
     self.isOverdueNotificationEnabled = (
       storage.object(forKey: Self._isOverdueNotificationEnabledKey) as? Bool

@@ -43,12 +43,13 @@ final class TaskNotificationManager {
       ]
       .compactMap(\.self)
 
-    // Define the descriptor to fetch active tasks that are
-    // assigned to a sheet, ordered by ones that are due first
+    // Define the descriptor to fetch the active tasks that
+    // aren't in the bin, ordered by ones that are due first
     let descriptor = FetchDescriptor<TaskModel>(
-      predicate: #Predicate { task in
+      predicate: #Predicate<TaskModel> { task in
         (
-          task.sheet != nil &&
+          task.sheet?.binnedDate == nil &&
+          task.binnedDate == nil &&
           task.completedDate == nil
         )
       },

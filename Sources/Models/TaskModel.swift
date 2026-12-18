@@ -26,6 +26,7 @@ final class TaskModel: Identifiable, BaseModel {
   private(set) var title: String = ""
   private(set) var dueDate: Date?
   private(set) var completedDate: Date?
+  private(set) var binnedDate: Date?
   private(set) var sheet: TaskSheetModel?
 
   private(set) var createDate: Date = Date.now
@@ -170,6 +171,40 @@ final class TaskModel: Identifiable, BaseModel {
     self.reviewStatus = reviewStatus
   }
 
+  /// Used to move the
+  /// task to the bin
+  @MainActor
+  func bin() -> Void {
+    self._update(\.binnedDate, to: .now)
+
+    // Immediately save so the
+    // task removal persists
+    try? self.modelContext?.save()
+  }
+
+  /// Used to restore the
+  /// task from the bin
+  @MainActor
+  func restore() -> Void {
+    self._update(\.binnedDate, to: nil)
+
+    // Immediately save so the
+    // restored task persists
+    try? self.modelContext?.save()
+  }
+
+  /// Used to permanently delete the task and
+  /// clear the undo history of its task sheet
+  @MainActor
+  func delete() -> Void {
+    self.sheet?.clearUndoHistory()
+
+    // Delete and immediately save
+    // so the delete persists
+    self.modelContext?.delete(self)
+    try? self.modelContext?.save()
+  }
+
   /// Used to assign the task
   /// to a given task sheet
   func assign(to sheet: TaskSheetModel) -> Void {
@@ -179,12 +214,5 @@ final class TaskModel: Identifiable, BaseModel {
     // set the review status to added
     self.sheet = sheet
     self.reviewStatus = .added
-  }
-
-  /// Used to unassign the task
-  /// from its task sheet
-  func unassign() -> Void {
-    self.updateDate = .now
-    self.sheet = nil
   }
 }

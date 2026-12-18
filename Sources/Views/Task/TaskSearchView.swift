@@ -35,7 +35,8 @@ struct TaskSearchView: View {
     self.__tasks = Query(
       filter: #Predicate<TaskModel> { task in
         (
-          task.sheet != nil &&
+          task.sheet?.binnedDate == nil &&
+          task.binnedDate == nil &&
           task.title.localizedStandardContains(query)
         )
       },
