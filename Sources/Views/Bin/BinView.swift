@@ -122,7 +122,7 @@ struct BinView: View {
       if (itemCount == 0) {
         NoContentView(
           title: "Bin is empty.",
-          message: "Deleted task sheets and tasks are kept here for \(retention.days) days.",
+          message: "Deleted items are kept here for \(retention.days) days, then permanently deleted.",
           icon: .trash
         )
       }
