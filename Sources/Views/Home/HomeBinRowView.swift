@@ -40,7 +40,7 @@ struct HomeBinRowView: View {
       spacing: 14
     ) {
       IconTileView(
-        appearance: (self._isSelected == true) ? .accent : .muted,
+        appearance: (self._isSelected == true) ? .solid : .muted,
         icon: .trash,
         size: 20
       )
@@ -50,7 +50,11 @@ struct HomeBinRowView: View {
         spacing: 4
       ) {
         Text("Bin")
-          .foregroundStyle(Color.contentSecondary)
+          .foregroundStyle(
+            (self._isSelected == true)
+              ? Color.contentPrimary
+              : Color.contentSecondary
+          )
           .lineLimit(1)
 
         Text("Kept for \(days) days")

@@ -29,7 +29,7 @@ struct TaskSheetRowView: View {
       spacing: 14
     ) {
       IconTileView(
-        appearance: .accent,
+        appearance: (self._isSelected == true) ? .solid : .accent,
         icon: self._sheet.icon,
         size: 20
       )
