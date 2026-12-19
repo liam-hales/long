@@ -10,6 +10,7 @@ struct IconTileView: View {
   enum Appearance {
     case accent
     case muted
+    case solid
   }
 
   private let _appearance: Appearance
@@ -23,6 +24,7 @@ struct IconTileView: View {
     switch self._appearance {
       case .accent: Color.accent
       case .muted: Color.contentSecondary
+      case .solid: Color.white
     }
   }
 
@@ -33,6 +35,7 @@ struct IconTileView: View {
     switch self._appearance {
       case .accent: Color.surfaceAccent
       case .muted: Color.surfaceMid
+      case .solid: Color.accent
     }
   }
 
