@@ -91,9 +91,6 @@ struct NavRouterView: View {
         case .editTaskSheet(let sheet):
           TaskSheetFormView(sheet: sheet)
 
-        case .editTask(let task):
-          EditTaskView(task: task)
-
         case .reviewTasks: ReviewTasksView()
         case .settings: SettingsView()
       }

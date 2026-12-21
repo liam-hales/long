@@ -4,7 +4,7 @@ import SwiftUI
 /// the user to select a single date
 struct CalendarView: UIViewRepresentable {
 
-  /// The coordinator Used to handle
+  /// The coordinator used to handle
   /// the calendar date selection
   final class Coordinator: NSObject, UICalendarSelectionSingleDateDelegate {
     private let _onSelect: (Date) -> Void

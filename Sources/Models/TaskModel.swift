@@ -140,15 +140,11 @@ final class TaskModel: Identifiable, BaseModel {
     self._reviewStatus = .confirmed
   }
 
-  /// Used to update the task with
-  /// a given `title` and `dueDate`
+  /// Used to update the task
+  /// with a given `title`
   @MainActor
-  func update(
-    title: String,
-    dueDate: Date?
-  ) -> Void {
+  func update(title: String) -> Void {
     self._update(\.title, to: title)
-    self._update(\.dueDate, to: dueDate)
   }
 
   /// Used to update the task with

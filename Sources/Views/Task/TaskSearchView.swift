@@ -114,12 +114,11 @@ struct TaskSearchView: View {
           let tasks = group.tasks
 
           TaskSectionView(
+            mode: .standard,
             title: title,
             icon: .fileText,
-            tasks: tasks,
-          ) { task in
-            self._appState.revealTask(task)
-          }
+            tasks: tasks
+          )
         }
       }
     }

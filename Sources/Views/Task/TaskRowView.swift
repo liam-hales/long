@@ -4,26 +4,25 @@ import SwiftUI
 /// Used to render a single
 /// task row for the task lists
 struct TaskRowView: View {
+
+  /// Describes the modes the row can be rendered in,
+  /// completed tasks are read only in all of them
+  enum Mode {
+    case standard
+    case editable
+    case compact
+  }
+
+  private let _mode: Mode
   private let _task: TaskModel
   private let _dateFormat: DateFormat
   private let _isSelected: Bool
-  private let _isCompact: Bool
 
-  @Environment(AppState.self)
-  private var _appState: AppState
-
-  /// Initialises the view with the `task` to render, along
-  /// with the `dateFormat`, `isSelected` and `isCompact`
-  init(
-    task: TaskModel,
-    dateFormat: DateFormat,
-    isSelected: Bool = false,
-    isCompact: Bool = false
-  ) {
-    self._task = task
-    self._dateFormat = dateFormat
-    self._isSelected = isSelected
-    self._isCompact = isCompact
+  private var _canReschedule: Bool {
+    (
+      self._mode != .editable &&
+      self._task.isCompleted == false
+    )
   }
 
   private var _badgeAppearance: BadgeView.Appearance {
@@ -33,6 +32,20 @@ struct TaskRowView: View {
       case .scheduled: .info
       case .unscheduled: .info
     }
+  }
+
+  /// Initialises the view with the `task` to render in the given
+  /// `mode`, along with the `dateFormat` and `isSelected`
+  init(
+    mode: Mode,
+    task: TaskModel,
+    dateFormat: DateFormat,
+    isSelected: Bool = false
+  ) {
+    self._mode = mode
+    self._task = task
+    self._dateFormat = dateFormat
+    self._isSelected = isSelected
   }
 
   var body: some View {
@@ -74,71 +87,67 @@ struct TaskRowView: View {
       )
       .buttonStyle(.plain)
 
-      if (self._isCompact == true) {
-        VStack(
-          alignment: .leading,
-          spacing: 8
-        ) {
-          Text(self._task.title)
-            .strikethrough(self._task.isCompleted)
-            .foregroundStyle(
-              (self._task.isCompleted == true)
-                ? Color.contentSecondary
-                : Color.contentPrimary
-            )
+      VStack(
+        alignment: .leading,
+        spacing: 8
+      ) {
+        let title = self._task.title
+        let subtitle = self._task.subtitle(dateFormat: self._dateFormat)
 
-          if (
-            self._task.isCompleted == false &&
-            self._task.schedule == .overdue
-          ) {
-
-            // Render the task due date on its
-            // own with no "Due" prefix
-            if let dueDate = self._task.dueDate {
-              let dateText = dueDate.text(self._dateFormat, includeTime: false)
-
-              Text(dateText)
-                .foregroundStyle(Color.contentError)
-                .font(.mono(11))
-            }
-          }
-        }
-      }
-
-      if (self._isCompact == false) {
-        VStack(
-          alignment: .leading,
-          spacing: 8
-        ) {
-          let title = self._task.title
-          let subtitle = self._task.subtitle(
-            dateFormat: self._dateFormat
-          )
-
+        if (self._task.isCompleted == true) {
           Text(title)
-            .strikethrough(self._task.isCompleted)
-            .foregroundStyle(
-              (self._task.isCompleted == true)
-                ? Color.contentSecondary
-                : Color.contentPrimary
-            )
+            .strikethrough()
+            .foregroundStyle(Color.contentSecondary)
 
-          if (self._task.isCompleted == true) {
+          if (self._mode != .compact) {
+
+            // Render the subtitle only if the
+            // mode is not set to `compact`
             Text(subtitle)
               .foregroundStyle(Color.contentSecondary)
               .font(.mono(11))
           }
+        }
 
-          if (self._task.isCompleted == false) {
-            BadgeView(
-              appearance: self._badgeAppearance,
-              text: subtitle
-            )
+        if (self._task.isCompleted == false) {
+          switch self._mode {
+            case .standard:
+              Text(title)
+                .foregroundStyle(Color.contentPrimary)
+
+              BadgeView(
+                appearance: self._badgeAppearance,
+                text: subtitle
+              )
+
+            case .editable:
+              TaskEditorView(
+                task: self._task,
+                dateFormat: self._dateFormat
+              )
+
+            case .compact:
+              Text(title)
+                .foregroundStyle(Color.contentPrimary)
+
+              if (self._task.schedule == .overdue) {
+
+                // Render the task due date on its
+                // own with no "Due" prefix
+                if let dueDate = self._task.dueDate {
+                  let dateText = dueDate.text(self._dateFormat, includeTime: false)
+
+                  Text(dateText)
+                    .foregroundStyle(Color.contentError)
+                    .font(.mono(11))
+                }
+              }
           }
         }
       }
     }
     .listRow(isSelected: self._isSelected)
+    .contentShape(.rect)
     .contentShape(
       .contextMenuPreview,
       .rect(cornerRadius: 14)
@@ -174,7 +183,7 @@ struct TaskRowView: View {
       )
       .tint(.contentPrimary)
 
-      if (self._task.isCompleted == false) {
+      if (self._canReschedule == true) {
         Menu(
           content: {
             ForEach(TaskReschedule.allCases) { option in
@@ -215,26 +224,6 @@ struct TaskRowView: View {
         )
         .tint(.contentPrimary)
       }
-
-      Button(
-        action: {
-          self._appState.modalSelection = .editTask(self._task)
-        },
-        label: {
-          Label(
-            title: {
-              Text("Edit")
-            },
-            icon: {
-              Image(
-                lucide: .pencil,
-                size: .init(width: 22, height: 22)
-              )
-            }
-          )
-        }
-      )
-      .tint(.contentPrimary)
 
       Button(
         role: .destructive,

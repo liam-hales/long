@@ -20,7 +20,6 @@ final class AppState {
   enum ModalSelection: Identifiable, Hashable {
     case createTaskSheet
     case editTaskSheet(_ sheet: TaskSheetModel)
-    case editTask(_ task: TaskModel)
     case reviewTasks
     case settings
 
@@ -40,6 +39,7 @@ final class AppState {
   var taskFocus: TaskFilter
   var taskInput: String
   var revealedTaskId: TaskModel.ID?
+  var editingTaskId: TaskModel.ID?
 
   var isSearching: Bool
   var searchText: String
@@ -109,6 +109,7 @@ final class AppState {
     self.taskFocus = .all
     self.taskInput = ""
     self.revealedTaskId = nil
+    self.editingTaskId = nil
 
     self.isSearching = false
     self.searchText = ""

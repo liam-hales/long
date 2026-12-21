@@ -91,12 +91,10 @@ struct HomeView: View {
             // always overdue as of now no matter which day is selected
             if (overdueTasks.isEmpty == false) {
               TaskSectionView(
+                mode: .compact,
                 filter: .overdue,
-                tasks: overdueTasks,
-                isCompact: true
-              ) { task in
-                self._appState.revealTask(task)
-              }
+                tasks: overdueTasks
+              )
             }
 
             HomeDueSectionView(

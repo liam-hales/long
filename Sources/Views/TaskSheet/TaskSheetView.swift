@@ -124,7 +124,7 @@ struct TaskSheetView: View {
 
           if (self._appState.taskFocus != .all) {
 
-            // Get the focussed tasks using
+            // Get the focused tasks using
             // the `taskFocus` state
             let focusedTasks = self._tasks.filtered(by: self._appState.taskFocus)
 
@@ -132,14 +132,11 @@ struct TaskSheetView: View {
               Section {
                 ForEach(focusedTasks) { task in
                   TaskRowView(
+                    mode: .editable,
                     task: task,
                     dateFormat: self._appSettings.dateFormat,
                     isSelected: self._appState.revealedTaskId == task.id
                   )
-                  .accessibilityAddTraits(.isButton)
-                  .onTapGesture {
-                    self._appState.modalSelection = .editTask(task)
-                  }
                 }
               }
             }
@@ -157,11 +154,10 @@ struct TaskSheetView: View {
 
               if (tasks.isEmpty == false) {
                 TaskSectionView(
+                  mode: .editable,
                   filter: filter,
                   tasks: tasks
-                ) { task in
-                  self._appState.modalSelection = .editTask(task)
-                }
+                )
               }
             }
           }
@@ -204,10 +200,11 @@ struct TaskSheetView: View {
       .scrollDisabled(self._isEmpty == true)
       .gesture(
 
-        // Dismiss the keyboard on tap when the list is empty
-        // as it can't be scrolled to dismiss it interactively
+        // Dismiss the keyboard when the user taps away from the
+        // task input or from the task title they are editing
         TapGesture().onEnded {
           self._isInputFocused = false
+          self._appState.editingTaskId = nil
         }
       )
     }
@@ -258,7 +255,17 @@ struct TaskSheetView: View {
       edge: .bottom,
       spacing: 0
     ) {
-      TaskInputView(isFocused: self.$_isInputFocused)
+
+      // This stack is needed as the text field is squashed
+      // when the condition is directly in the inset
+      VStack(
+        alignment: .center,
+        spacing: 0
+      ) {
+        if (self._appState.editingTaskId == nil) {
+          TaskInputView(isFocused: self.$_isInputFocused)
+        }
+      }
     }
     .alert(
       self._appState.captureError?.title ?? "",

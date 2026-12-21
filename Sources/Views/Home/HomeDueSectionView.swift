@@ -7,9 +7,6 @@ struct HomeDueSectionView: View {
   private let _day: Date
   private let _tasks: [TaskModel]
 
-  @Environment(AppState.self)
-  private var _appState: AppState
-
   private var _isToday: Bool {
     Calendar.current.isDateInToday(self._day)
   }
@@ -56,14 +53,12 @@ struct HomeDueSectionView: View {
   var body: some View {
     if (self._tasks.isEmpty == false) {
       TaskSectionView(
+        mode: .compact,
         title: self._title,
         icon: self._icon,
         tasks: self._tasks,
-        headerColour: self._headerColour,
-        isCompact: true
-      ) { task in
-        self._appState.revealTask(task)
-      }
+        headerColour: self._headerColour
+      )
     }
 
     // Keep the section in place when there's nothing due so

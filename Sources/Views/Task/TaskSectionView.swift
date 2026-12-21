@@ -5,12 +5,11 @@ import SwiftUI
 /// Used to render a section of tasks
 /// with a custom header
 struct TaskSectionView: View {
+  private let _mode: TaskRowView.Mode
   private let _title: String
   private let _icon: LucideIconName
   private let _headerColour: Color
   private let _tasks: [TaskModel]
-  private let _isCompact: Bool
-  private let _onTaskTap: ((TaskModel) -> Void)?
 
   @Environment(AppState.self)
   private var _appState: AppState
@@ -18,31 +17,32 @@ struct TaskSectionView: View {
   @Environment(AppSettings.self)
   private var _appSettings: AppSettings
 
-  /// Initialises the view with the `tasks` to render
-  /// under a header with a given `title` and `icon`
+  private var _canReveal: Bool {
+    self._mode != .editable
+  }
+
+  /// Initialises the view with the `tasks` to render in the given
+  /// `mode`, under a header with a given `title` and `icon`
   init(
+    mode: TaskRowView.Mode,
     title: String,
     icon: LucideIconName,
     tasks: [TaskModel],
-    headerColour: Color = .contentSecondary,
-    isCompact: Bool = false,
-    onTaskTap: ((TaskModel) -> Void)? = nil
+    headerColour: Color = .contentSecondary
   ) {
+    self._mode = mode
     self._title = title
     self._icon = icon
     self._tasks = tasks
     self._headerColour = headerColour
-    self._isCompact = isCompact
-    self._onTaskTap = onTaskTap
   }
 
-  /// Initialises the view with the `tasks`
-  /// to render for a given `filter`
+  /// Initialises the view with the `tasks` to render
+  /// in the given `mode` for a given `filter`
   init(
+    mode: TaskRowView.Mode,
     filter: TaskFilter,
-    tasks: [TaskModel],
-    isCompact: Bool = false,
-    onTaskTap: ((TaskModel) -> Void)? = nil
+    tasks: [TaskModel]
   ) {
 
     // Get the header colour
@@ -57,12 +57,11 @@ struct TaskSectionView: View {
     }
 
     self.init(
+      mode: mode,
       title: filter.title,
       icon: filter.icon,
       tasks: tasks,
-      headerColour: headerColour,
-      isCompact: isCompact,
-      onTaskTap: onTaskTap
+      headerColour: headerColour
     )
   }
 
@@ -74,29 +73,23 @@ struct TaskSectionView: View {
       headerColour: self._headerColour
     ) {
       ForEach(self._tasks) { task in
-        let isSelected = self._appState.revealedTaskId == task.id
-
-        if (self._onTaskTap == nil) {
-          TaskRowView(
-            task: task,
-            dateFormat: self._appSettings.dateFormat,
-            isSelected: isSelected,
-            isCompact: self._isCompact
-          )
-        }
-
-        if (self._onTaskTap != nil) {
-          TaskRowView(
-            task: task,
-            dateFormat: self._appSettings.dateFormat,
-            isSelected: isSelected,
-            isCompact: self._isCompact
-          )
-          .accessibilityAddTraits(.isButton)
-          .onTapGesture {
-            self._onTaskTap?(task)
-          }
-        }
+        TaskRowView(
+          mode: self._mode,
+          task: task,
+          dateFormat: self._appSettings.dateFormat,
+          isSelected: self._appState.revealedTaskId == task.id
+        )
+        .accessibilityAddTraits(
+          (self._canReveal == true)
+            ? .isButton
+            : []
+        )
+        .gesture(
+          TapGesture().onEnded {
+            self._appState.revealTask(task)
+          },
+          isEnabled: self._canReveal
+        )
       }
     }
   }
