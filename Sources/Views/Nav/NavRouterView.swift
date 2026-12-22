@@ -92,6 +92,7 @@ struct NavRouterView: View {
           TaskSheetFormView(sheet: sheet)
 
         case .reviewTasks: ReviewTasksView()
+        case .captureGuide: CaptureGuideView()
         case .settings: SettingsView()
       }
     }

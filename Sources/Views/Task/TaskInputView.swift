@@ -142,12 +142,30 @@ struct TaskInputView: View {
             .strokeBorder(Color.outline, lineWidth: 1)
         )
 
-        Text("Capturing tasks uses Apple Intelligence which can make mistakes. Review tasks before they are added.")
-          .font(.serif(13, .regular))
-          .lineHeight(.multiple(factor: 1.4))
-          .foregroundStyle(Color.contentSecondary)
-          .multilineTextAlignment(.center)
-          .padding(.horizontal, 6)
+        VStack(
+          alignment: .center,
+          spacing: 0
+        ) {
+          Text("Uses Apple Intelligence, which can make mistakes.")
+            .font(.serif(13, .regular))
+            .lineHeight(.multiple(factor: 1.4))
+            .foregroundStyle(Color.contentSecondary)
+            .multilineTextAlignment(.center)
+
+          Button(
+            action: {
+              self._appState.modalSelection = .captureGuide
+            },
+            label: {
+              Text("See how it works")
+                .font(.serif(13, .regular))
+                .lineHeight(.multiple(factor: 1.4))
+                .foregroundStyle(Color.accent)
+            }
+          )
+          .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 6)
       }
       .padding(.top, 16)
       .padding(.bottom, (self._isFocused.wrappedValue == true) ? 16 : 0)

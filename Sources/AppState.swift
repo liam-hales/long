@@ -21,6 +21,7 @@ final class AppState {
     case createTaskSheet
     case editTaskSheet(_ sheet: TaskSheetModel)
     case reviewTasks
+    case captureGuide
     case settings
 
     var id: Self {
