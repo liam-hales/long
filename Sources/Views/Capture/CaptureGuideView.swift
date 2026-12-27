@@ -77,11 +77,12 @@ struct CaptureGuideView: View {
             title: "Use lists",
             message: "Type out things to do as a list and each one becomes a task.",
             icon: .listTodo,
-            text: """
+            text:
+              """
               - Book a dentist appointment
               - Clean the bathroom
               - Get milk and bread from the shop
-            """,
+              """,
             tasks: [
               TaskModel(title: "Book a dentist appointment"),
               TaskModel(title: "Clean the bathroom"),
